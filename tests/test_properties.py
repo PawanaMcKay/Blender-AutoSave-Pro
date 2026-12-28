@@ -6,8 +6,11 @@ from blender_autosave_pro.properties import AUTOSAVE_PG_ProjectSettings
 
 
 def test_project_settings_defines_expected_fields():
-    for field in ("interval_minutes", "save_to_new_file", "save_directory"):
-        assert field in AUTOSAVE_PG_ProjectSettings.__annotations__, f"Missing field: {field}"
+    expected = {"interval_minutes", "save_to_new_file", "save_directory"}
+    annotations = set(AUTOSAVE_PG_ProjectSettings.__annotations__)
+    assert expected.issubset(annotations), (
+        f"Missing fields: {expected - annotations}"
+    )
 
 
 def test_preferences_defines_expected_fields():
@@ -18,4 +21,6 @@ def test_preferences_defines_expected_fields():
         "save_directory",
     }
     annotations = set(AUTOSAVE_AP_Preferences.__annotations__)
-    assert expected.issubset(annotations), f"Missing fields: {expected - annotations}"
+    assert expected.issubset(annotations), (
+        f"Missing fields: {expected - annotations}"
+    )

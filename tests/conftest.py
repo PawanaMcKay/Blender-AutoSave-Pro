@@ -8,55 +8,42 @@ from unittest.mock import MagicMock
 
 import pytest
 
-# ==========================================================
-# Module level bpy mock (runs once, at conftest import time)
-# ==========================================================
+
+class _FakePropertyGroup:
+    """Real class (not Mock) so subclasses have __annotations__."""
 
 
-class _FakePrefs:
-    """Minimal stand-in for bpy.context.preferences"""
-
-    def __init__(self):
-        self.addons = {}
-
-
-class _FakeContext:
-    def __init__(self):
-        self.preferences = _FakePrefs()
-        self.scene = MagicMock()
-
-
-class _FakeApp:
-    def __init__(self):
-        self.timers = MagicMock()
-        self.timers.is_registered.return_value = False
+class _FakeAddonPreferences:
+    """Real class (not Mock) so subclasses have __annotations__."""
+    bl_idname = ""
 
 
 def _make_fake_bpy():
     fake = MagicMock()
     fake.data.filepath = ""
-    fake.context = _FakeContext()
-    fake.app = _FakeApp()
+    fake.app.timers.is_registered.return_value = False
+    fake.context.preferences.addons = MagicMock()
+    fake.context.preferences.addons.get.return_value = None
+    fake.context.scene = MagicMock()
+    fake.types.PropertyGroup = _FakePropertyGroup
+    fake.types.AddonPreferences = _FakeAddonPreferences
     return fake
 
 
-# Only install the mock if bpy is not already available
-# (i.e. not running inside Blender).
 if "bpy" not in sys.modules:
     sys.modules["bpy"] = _make_fake_bpy()
 
 
-# =============================================
-# Per-test fixture (resets state between tests)
-# =============================================
-
-
 @pytest.fixture(autouse=True)
 def mock_bpy():
-    """Reset the module-level bpy mock before every test
-
-    The mock itself is installed at module level (see above), but we reset its state here, so tests do not leak into each other
-    """
-    fake = _make_fake_bpy()
-    sys.modules["bpy"] = fake
+    """Reset the module-level bpy mock before every test."""
+    fake = sys.modules["bpy"]
+    fake.reset_mock()
+    fake.data.filepath = ""
+    fake.app.timers.is_registered.return_value = False
+    fake.context.preferences.addons = MagicMock()
+    fake.context.preferences.addons.get.return_value = None
+    fake.context.scene = MagicMock()
+    fake.types.PropertyGroup = _FakePropertyGroup
+    fake.types.AddonPreferences = _FakeAddonPreferences
     yield fake
