@@ -3,9 +3,10 @@
 
 import bpy
 
+
 class AUTOSAVE_PG_ProjectSettings(bpy.types.PropertyGroup):
     """Per-project AutoSave configuration.
-    
+
     Attached to bpy.types.Scene via a PointerProperty in __init__.py.
     Only takes effect when the user selects "Per Project" scope in the global preferences.
     """
@@ -21,12 +22,12 @@ class AUTOSAVE_PG_ProjectSettings(bpy.types.PropertyGroup):
     save_to_new_file: bpy.props.BoolProperty(
         name="Save to new file",
         description="Create a new file with timestamp on each autosave",
-        default=False
+        default=False,
     )
 
     save_directory: bpy.props.StringProperty(
         name="Save directory (empty = next to .blend)",
         description="Target folder for autosaves. Leave empty for same folder as .blend",
-        subtype='DIR_PATH',
+        subtype="DIR_PATH",
         default="",
     )

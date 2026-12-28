@@ -4,6 +4,7 @@
 
 import bpy
 
+
 class AUTOSAVE_AP_Preferences(bpy.types.AddonPreferences):
     """Global AutoSave configuration + scope control."""
 
@@ -34,7 +35,7 @@ class AUTOSAVE_AP_Preferences(bpy.types.AddonPreferences):
     save_directory: bpy.props.StringProperty(
         name="Save directory (empty = next to .blend)",
         description="Target folder for autosaves. Leave empty for same folder as .blend",
-        subtype='DIR_PATH',
+        subtype="DIR_PATH",
         default="",
     )
 
@@ -60,5 +61,5 @@ class AUTOSAVE_AP_Preferences(bpy.types.AddonPreferences):
         if not self.use_global_settings:
             layout.label(
                 text="Per-project settings are configured in Scene Properties",
-                icon='INFO',
+                icon="INFO",
             )

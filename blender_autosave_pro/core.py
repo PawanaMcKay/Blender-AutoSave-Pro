@@ -1,12 +1,14 @@
 # Central autosave controller. All timer lifecycle and save logic lives here, isolated from registration and settings concerns
 
-import bpy
 import os
 import time
 
+import bpy
+
+
 class AutoSaveManager:
     """Owns the autosave timer and performs save operations.
-    
+
     Responsibilities:
         - Register/unregister the Blender Timer
         - Resolve the active settings source (global vs. per-project)
@@ -34,7 +36,7 @@ class AutoSaveManager:
 
     def _get_active_settings(self):
         """Return the settings object to use for the next save.
-        
+
         Resolves the global/per-project scope. Falls back to global settings if no scene is available (rare edge case)
         """
         prefs = self._get_preferences()
@@ -46,7 +48,7 @@ class AutoSaveManager:
 
         scene = bpy.context.scene
         if scene is None:
-            return prefs    # defensive fallback
+            return prefs  # defensive fallback
 
         return scene.autosave_project_settings
 
@@ -60,7 +62,7 @@ class AutoSaveManager:
             bpy.app.timers.register(
                 self._timer_callback,
                 first_interval=1.0,
-                persistent=True,    # Survives File > Open
+                persistent=True,  # Survives File > Open
             )
             self._timer_registered = True
             print("[AutoSave Pro] Timer registered.")
@@ -93,7 +95,7 @@ class AutoSaveManager:
             return
 
         now = time.time()
-        if now -self._last_save_time < settings.interval_minutes * 60:
+        if now - self._last_save_time < settings.interval_minutes * 60:
             return
 
         self._last_save_time = now
@@ -125,15 +127,11 @@ class AutoSaveManager:
             return
 
         directory = (
-            settings.save_directory
-            if settings.save_directory
-            else os.path.dirname(base_path)
+            settings.save_directory if settings.save_directory else os.path.dirname(base_path)
         )
         base_name = os.path.splitext(os.path.basename(base_path))[0]
         timestamp = time.strftime("%Y%m%d_%H%M%S")
-        new_path = os.path.join(
-            directory, f"{base_name}_autosave_{timestamp}.blend"
-        )
+        new_path = os.path.join(directory, f"{base_name}_autosave_{timestamp}.blend")
 
         try:
             bpy.ops.wm.save_as_mainfile(filepath=new_path, copy=True)

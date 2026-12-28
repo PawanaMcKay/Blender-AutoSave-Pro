@@ -13,12 +13,13 @@ bl_info = {
 import bpy
 
 from . import i18n
+from .core import AutoSaveManager
 from .preferences import AUTOSAVE_AP_Preferences
 from .properties import AUTOSAVE_PG_ProjectSettings
-from .core import AutoSaveManager
 
 # Module-level singleton - persists for the lifetime of the addon
 _manager = AutoSaveManager()
+
 
 def register():
     """Register classes, Scene property, translations, and the timer."""
@@ -47,7 +48,6 @@ def unregister():
 
     bpy.utils.unregister_class(AUTOSAVE_PG_ProjectSettings)
     bpy.utils.unregister_class(AUTOSAVE_AP_Preferences)
-
 
 
 if __name__ == "__main__":
