@@ -21,7 +21,7 @@ class AUTOSAVE_PG_ProjectSettings(bpy.types.PropertyGroup):
     save_to_new_file: bpy.props.BoolProperty(
         name="Save to new file",
         description="Create a new file with timestamp on each autosave",
-        default=false
+        default=False
     )
 
     save_directory: bpy.props.StringProperty(
