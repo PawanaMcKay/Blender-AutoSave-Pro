@@ -1,2 +1,12 @@
 autosave_pro.egg-info/
 build/
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+dist/
+*.egg-info/
+.venv/
