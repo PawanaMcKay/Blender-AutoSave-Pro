@@ -94,38 +94,39 @@ jobs:
             --generate-notes \
             dist/blender_autosave_pro.zip
 
-  # publish-extension:
-  #   name: Publish to Blender Extensions
-  #   needs: [blender-test, release]
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - uses: actions/checkout@v7
-  #       with:
-  #         fetch-depth: 0
+  publish-extension:
+    name: Publish to Blender Extensions
+    needs: [blender-test, release]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
-  #     - name: Inject version into manifest
-  #       run: |
-  #         TAG_VERSION="${GITHUB_REF_NAME#v}"
-  #         sed -i "s/^version = \".*\"/version = \"${TAG_VERSION}\"/" \
-  #             blender_autosave_pro/blender_manifest.toml
+      - name: Inject version into manifest
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          sed -i "s/^version = \".*\"/version = \"${TAG_VERSION}\"/" \
+              blender_autosave_pro/blender_manifest.toml
 
-  #     - name: Build extension ZIP
-  #       run: |
-  #         # Use Blender's extension build (requires Blender)
-  #         # Or manually zip with manifest included
-  #         mkdir -p dist
-  #         zip -r dist/autosave_pro-${GITHUB_REF_NAME#v}.zip blender_autosave_pro/
+      - name: Build extension ZIP
+        run: |
+          # Use Blender's extension build (requires Blender)
+          # Or manually zip with manifest included
+          mkdir -p dist
+          zip -r dist/autosave_pro-${GITHUB_REF_NAME#v}.zip blender_autosave_pro/
 
-  #     - name: Upload to extensions.blender.org
-  #       env:
-  #         BLENDER_EXTENSIONS_TOKEN: ${{ secrets.BLENDER_EXTENSIONS_TOKEN }}
-  #       run: |
-  #         EXTENSION_ID="autosave_pro"
-  #         VERSION="${GITHUB_REF_NAME#v}"
-  #         ZIP_FILE="dist/autosave_pro-${VERSION}.zip"
+      - name: Upload to extensions.blender.org
+        env:
+          EXTENSIONS_ID: autosave_pro
+          BLENDER_EXTENSIONS_TOKEN: ${{ secrets.BLENDER_EXTENSIONS_TOKEN }}
+        run: |
+          EXTENSION_ID="autosave_pro"
+          VERSION="${GITHUB_REF_NAME#v}"
+          ZIP_FILE="dist/autosave_pro-${VERSION}.zip"
           
-  #         curl -X POST \
-  #           "https://extensions.blender.org/api/v1/extensions/${EXTENSION_ID}/versions/upload/" \
-  #           -H "Authorization: bearer ${BLENDER_EXTENSIONS_TOKEN}" \
-  #           -F "version_file=@${ZIP_FILE}" \
-  #           -F "release_notes=Release ${VERSION}"
+          curl -X POST \
+            "https://extensions.blender.org/api/v1/extensions/${EXTENSION_ID}/versions/upload/" \
+            -H "Authorization: bearer ${BLENDER_EXTENSIONS_TOKEN}" \
+            -F "version_file=@${ZIP_FILE}" \
+            -F "release_notes=Release ${VERSION}"
