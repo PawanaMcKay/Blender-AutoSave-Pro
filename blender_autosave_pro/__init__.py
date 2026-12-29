@@ -2,6 +2,8 @@
 
 from ._version import version as __version__
 
+__all__ = ["__version__"]
+
 
 def _version_tuple(v: str) -> tuple[int, ...]:
     """'0.0.1' or '0.0.1.dev3+gabc' -> (0, 0, 1)."""
@@ -15,7 +17,7 @@ def _version_tuple(v: str) -> tuple[int, ...]:
 bl_info = {
     "name": "AutoSave Pro",
     "author": "Pawana McKay",
-    "version": _version_tuple(__version__),
+    "version": (0, 0, 1),
     "blender": (4, 0, 0),
     "location": "Preferences > Add-ons",
     "description": "Automatic saving with configurable intervals and global/project scope",

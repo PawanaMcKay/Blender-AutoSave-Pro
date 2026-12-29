@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v7
         with:
@@ -27,6 +29,12 @@ jobs:
           tar -xf /tmp/blender.tar.xz -C /tmp
           mv /tmp/blender-${BLENDER_VERSION}-linux-x64 /opt/blender
           /opt/blender/blender --version
+
+      - name: Inject version from tag
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          echo "version = \"${TAG_VERSION}\"" > blender_autosave_pro/_version.py
+          echo "Injected version: ${TAG_VERSION}"
 
       - name: Install addon into Blender user scripts
         run: |
@@ -55,6 +63,15 @@ jobs:
           TAG_VERSION="${GITHUB_REF_NAME#v}"
           echo "version = \"${TAG_VERSION}\"" > blender_autosave_pro/_version.py
           echo "Injected version: ${TAG_VERSION}"
+
+      - name: Inject version into bl_info
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          # Convert 0.1.0 -> (0, 1, 0)
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$TAG_VERSION"
+          sed -i "s/\"version\": ([0-9, ]*)/\"version\": (${MAJOR}, ${MINOR}, ${PATCH})/" \
+              blender_autosave_pro/__init__.py
+          grep '"version"' blender_autosave_pro/__init__.py
 
       - name: Create ZIP
         run: |
