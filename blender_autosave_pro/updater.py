@@ -93,7 +93,7 @@ def check_in_background(current_version: tuple, on_result):
 
 def _platform_managed() -> bool:
     """True if the addon was installed via Blender Extensions Platform.
-    
+
     Platform-installed addons have __package__ like 'bl_ext.blender_org.autosave_pro'.
     Blender handles updates itself for these - self-updating is disallowed
     """
