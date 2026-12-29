@@ -11,14 +11,14 @@ import bpy
 
 def test_addon_enables():
     """The addon registers without errors."""
-    bpy.ops.preferences.addon_enable(module="autosave_pro")
-    assert "autosave_pro" in bpy.context.preferences.addons, \
+    bpy.ops.preferences.addon_enable(module="blender_autosave_pro")
+    assert "blender_autosave_pro" in bpy.context.preferences.addons, \
         "Addon not found after enable"
 
 
 def test_preferences_accessible():
     """Addon preferences are reachable after enable."""
-    addon = bpy.context.preferences.addons["autosave_pro"]
+    addon = bpy.context.preferences.addons["blender_autosave_pro"]
     assert addon.preferences is not None
 
 
@@ -38,8 +38,8 @@ def test_timer_registered():
 
 def test_addon_disables_cleanly():
     """Disabling unregisters without errors."""
-    bpy.ops.preferences.addon_disable(module="autosave_pro")
-    assert "autosave_pro" not in bpy.context.preferences.addons
+    bpy.ops.preferences.addon_disable(module="blender_autosave_pro")
+    assert "blender_autosave_pro" not in bpy.context.preferences.addons
 
 
 # ======================================================
