@@ -9,19 +9,22 @@ import pytest
 
 from blender_autosave_pro import updater
 
-
 # ==============
 # _parse_version
 # ==============
 
-@pytest.mark.parametrize("tag,expected", [
-    ("v0.0.1", (0, 0, 1)),
-    ("v1.2.3", (1, 2, 3)),
-    ("v2.0", (2, 0, 0)),
-    ("0.5.0", (0, 5, 0)),         # without leading v
-    ("v1.2.3.dev4", (1, 2, 3)),   # dev suffix stripped
-    ("v1.2.3+gabc", (1, 2, 3)),   # local suffix stripped
-])
+
+@pytest.mark.parametrize(
+    "tag,expected",
+    [
+        ("v0.0.1", (0, 0, 1)),
+        ("v1.2.3", (1, 2, 3)),
+        ("v2.0", (2, 0, 0)),
+        ("0.5.0", (0, 5, 0)),  # without leading v
+        ("v1.2.3.dev4", (1, 2, 3)),  # dev suffix stripped
+        ("v1.2.3+gabc", (1, 2, 3)),  # local suffix stripped
+    ],
+)
 def test_parse_version(tag, expected):
     assert updater._parse_version(tag) == expected
 
@@ -85,6 +88,7 @@ def test_check_for_update_handles_invalid_json():
 # Cache read/write
 # ================
 
+
 def test_cache_roundtrip(tmp_path, monkeypatch):
     cache_file = tmp_path / "update_cache.json"
     monkeypatch.setattr(updater, "_cache_file", str(cache_file))
@@ -110,15 +114,18 @@ def test_cache_corrupt_file_returns_empty(tmp_path, monkeypatch):
 # check_in_background – threading + cache
 # =======================================
 
+
 def test_background_check_uses_cache_when_fresh(tmp_path, monkeypatch):
     """If the cache is fresh (< CHECK_INTERVAL_DAYS old), the network
     must NOT be hit - the cached result is delivered synchronously."""
     cache_file = tmp_path / "cache.json"
     monkeypatch.setattr(updater, "_cache_file", str(cache_file))
-    updater._write_cache({
-        "last_check": time.time(),
-        "result": ["v0.0.2", [0, 0, 2]],
-    })
+    updater._write_cache(
+        {
+            "last_check": time.time(),
+            "result": ["v0.0.2", [0, 0, 2]],
+        }
+    )
 
     called = []
     with patch("urllib.request.urlopen") as mock_url:
@@ -176,5 +183,5 @@ def test_write_cache_swallows_errors(tmp_path, monkeypatch):
     # Point the cache at an impossible path (a directory that exists
     # but where opening a file with that name will fail)
     monkeypatch.setattr(updater, "_cache_file", str(tmp_path))  # a directory
-    
+
     updater._write_cache({"last_check": 0, "result": None})  # must not raise

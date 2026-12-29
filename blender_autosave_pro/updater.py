@@ -20,7 +20,7 @@ _cache_file = os.path.join(
 
 def _read_cache():
     """Read the cache and normalize tuple types.
-    
+
     JSON has no tuples, so we convert them back here to keep the API consistent with what _write_cache receives.
     """
     try:

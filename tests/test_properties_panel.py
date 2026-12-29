@@ -34,6 +34,7 @@ def _make_prefs(use_global):
 # Global scope active → panel shows a hint, no editable fields
 # ============================================================
 
+
 def test_panel_shows_hint_when_global_scope(panel, mock_context):
     addon = MagicMock()
     addon.preferences = _make_prefs(use_global=True)
@@ -50,6 +51,7 @@ def test_panel_shows_hint_when_global_scope(panel, mock_context):
 # ==================================================
 # Project scope active → panel shows editable fields
 # ==================================================
+
 
 def test_panel_shows_fields_when_project_scope(panel, mock_context):
     addon = MagicMock()
@@ -70,9 +72,8 @@ def test_panel_shows_fields_when_project_scope(panel, mock_context):
 # Addon not registered → fall through to project scope
 # ====================================================
 
-def test_panel_falls_back_to_project_scope_without_addon(
-    panel, mock_context
-):
+
+def test_panel_falls_back_to_project_scope_without_addon(panel, mock_context):
     """If the addon isn't registered (edge case), draw the fields
     anyway rather than crashing."""
     mock_context.preferences.addons.get.return_value = None
