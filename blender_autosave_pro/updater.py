@@ -19,11 +19,21 @@ _cache_file = os.path.join(
 
 
 def _read_cache():
+    """Read the cache and normalize tuple types.
+    
+    JSON has no tuples, so we convert them back here to keep the API consistent with what _write_cache receives.
+    """
     try:
         with open(_cache_file, encoding="utf-8") as f:
-            return json.load(f)
+            data = json.load(f)
     except Exception:
         return {}
+    # Restore tuples for the cached result
+    result = data.get("result")
+    if result is not None and len(result) == 2:
+        tag, ver = result
+        data["result"] = (tag, tuple(ver))
+    return data
 
 
 def _write_cache(data):
