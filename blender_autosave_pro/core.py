@@ -24,6 +24,8 @@ class AutoSaveManager:
     def __init__(self):
         self._last_save_time = 0.0
         self._timer_registered = False
+        # Store a stable reference so is_registered() comparisons work
+        self._timer_callback_ref = self._timer_callback
 
     # ===================
     # Settings resolution
@@ -58,9 +60,9 @@ class AutoSaveManager:
 
     def register(self):
         """Register the persistent autosave timer"""
-        if not bpy.app.timers.is_registered(self._timer_callback):
+        if not bpy.app.timers.is_registered(self._timer_callback_ref):
             bpy.app.timers.register(
-                self._timer_callback,
+                self._timer_callback_ref,
                 first_interval=1.0,
                 persistent=True,  # Survives File > Open
             )
@@ -69,8 +71,8 @@ class AutoSaveManager:
 
     def unregister(self):
         """Unregister the autosave timer."""
-        if bpy.app.timers.is_registered(self._timer_callback):
-            bpy.app.timers.unregister(self._timer_callback)
+        if bpy.app.timers.is_registered(self._timer_callback_ref):
+            bpy.app.timers.unregister(self._timer_callback_ref)
             self._timer_registered = False
             print("[AutoSave Pro] Timer unregistered.")
 
