@@ -2,6 +2,7 @@
 
 from ._version import version as __version__
 
+
 def _version_tuple(v: str) -> tuple[int, ...]:
     """'0.0.1' or '0.0.1.dev3+gabc' -> (0, 0, 1)."""
     base = v.split(".dev")[0].split("#")[0]
@@ -9,6 +10,7 @@ def _version_tuple(v: str) -> tuple[int, ...]:
     while len(parts) < 3:
         parts.append(0)
     return tuple(parts[:3])
+
 
 bl_info = {
     "name": "AutoSave Pro",
