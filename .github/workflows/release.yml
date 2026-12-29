@@ -1,0 +1,63 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  blender-test:
+    name: Tests (Headless Blender)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download Blender
+        run: |
+          BLENDER_VERSION="4.2.3"
+          BLENDER_URL="https://download.blender.org/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          curl -sSL "$BLENDER_URL" -o /tmp/blender.tar.xz
+          tar -xf /tmp/blender.tar.xz -C /tmp
+          mv /tmp/blender-${BLENDER_VERSION}-linux-x64 /opt/blender
+          /opt/blender/blender --version
+
+      - name: Install addon into Blender user scripts
+        run: |
+          # Place the addon so Blender's addon_enable can find it
+          mkdir -p ~/.config/blender/4.2/scripts/addons
+          cp -r blender_autosave_pro ~/.config/blender/4.2/scripts/addons/
+
+      - name: Run headless tests
+        run: |
+          /opt/blender/blender \
+            --background \
+            --python-exit-code 1 \
+            --python tests/blender/test_addon.py
+
+  release:
+    name: Create Release
+    needs: blender-test       # only release if tests pass
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Create ZIP
+        run: |
+          mkdir -p dist
+          zip -r dist/blender_autosave_pro.zip blender_autosave_pro/
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ github.ref_name }}" \
+            --title "${{ github.ref_name }}" \
+            --generate-notes \
+            dist/blender_autosave_pro.zip
