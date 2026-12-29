@@ -169,3 +169,12 @@ def test_background_check_writes_cache_after_network(tmp_path, monkeypatch):
     cache = updater._read_cache()
     assert cache["result"] == ("v0.0.2", (0, 0, 2))
     assert cache["last_check"] > 0
+
+
+def test_write_cache_swallows_errors(tmp_path, monkeypatch):
+    """A failing write must not raise – the update check is best-effort."""
+    # Point the cache at an impossible path (a directory that exists
+    # but where opening a file with that name will fail)
+    monkeypatch.setattr(updater, "_cache_file", str(tmp_path))  # a directory
+    
+    updater._write_cache({"last_check": 0, "result": None})  # must not raise
