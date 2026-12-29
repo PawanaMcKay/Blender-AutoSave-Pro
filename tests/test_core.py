@@ -80,7 +80,9 @@ def test_maybe_save_skips_when_no_file_open(mock_bpy, manager, registered_addon)
 def test_maybe_save_creates_timestamped_copy(mock_bpy, manager, registered_addon):
     """When save_to_new_file is True, save_as_mainfile is called with
     copy=True and a timestamped filename next to the original."""
-    mock_bpy.data.filepath = "/tmp/project.blend"
+    import os
+
+    mock_bpy.data.filepath = os.path.join("/tmp", "project.blend")
     registered_addon.save_to_new_file = True
     registered_addon.save_directory = ""
     manager._last_save_time = time.time() - 600
@@ -90,8 +92,16 @@ def test_maybe_save_creates_timestamped_copy(mock_bpy, manager, registered_addon
     mock_bpy.ops.wm.save_as_mainfile.assert_called_once()
     kwargs = mock_bpy.ops.wm.save_as_mainfile.call_args.kwargs
     assert kwargs["copy"] is True
-    assert kwargs["filepath"].startswith("/tmp/project_autosave_")
-    assert kwargs["filepath"].endswith(".blend")
+
+    # Platform independent path assertions:
+    # - same directory as the original
+    # - filename starts with "project_autosave_"
+    # - filename ends with ".blend"
+    filepath = kwargs["filepath"]
+    assert os.path.dirname(filepath) == os.path.dirname(mock_bpy.data.filepath)
+    basename = os.path.basename(filepath)
+    assert basename.startswith("project_autosave_")
+    assert basename.endswith(".blend")
 
 
 # ================
@@ -154,3 +164,69 @@ def test_save_failure_is_caught_and_logged(mock_bpy, manager, registered_addon, 
     captured = capsys.readouterr()
     assert "Save failed" in captured.out
     assert "disk full" in captured.out
+
+
+def test_get_preferences_returns_none_when_addon_missing(mock_bpy, manager):
+    """_get_preferences() returns None if the addon isn't registered."""
+    mock_bpy.context.preferences.addons.get.return_value = None
+    assert manager._get_preferences() is None
+
+
+def test_register_is_idempotent(mock_bpy, manager):
+    """Registering twice should not call bpy.app.timers.register twice."""
+    # First call: not registered yet
+    mock_bpy.app.timers.is_registered.return_value = False
+    manager.register()
+    # Second call: simulate that it's now registered
+    mock_bpy.app.timers.is_registered.return_value = True
+    manager.register()
+    mock_bpy.app.timers.register.assert_called_once()
+
+
+def test_unregister_does_nothing_when_not_registered(mock_bpy, manager):
+    """unregister() is a no-op if the timer isn't registered."""
+    mock_bpy.app.timers.is_registered.return_value = False
+    manager.unregister()
+    mock_bpy.app.timers.unregister.assert_not_called()
+
+
+def test_maybe_save_handles_settings_exception(mock_bpy, manager, registered_addon, capsys):
+    """If _get_active_settings raises, _maybe_save does not propagate."""
+    # Force an exception by making addons.get raise
+    mock_bpy.context.preferences.addons.get.side_effect = RuntimeError("boom")
+    mock_bpy.data.filepath = "/tmp/project.blend"
+    manager._maybe_save()  # must not raise
+    # No save operation should have happened
+    mock_bpy.ops.wm.save_mainfile.assert_not_called()
+
+
+def test_save_as_new_file_handles_exception(mock_bpy, manager, registered_addon, capsys):
+    """A failing save_as_mainfile is logged, not raised."""
+    import os
+
+    mock_bpy.data.filepath = os.path.join("/tmp", "project.blend")
+    registered_addon.save_to_new_file = True
+    registered_addon.save_directory = ""
+    mock_bpy.ops.wm.save_as_mainfile.side_effect = RuntimeError("disk full")
+    manager._last_save_time = time.time() - 600
+
+    manager._maybe_save()  # must not raise
+
+    captured = capsys.readouterr()
+    assert "Save-as failed" in captured.out
+    assert "disk full" in captured.out
+
+
+def test_save_as_new_file_uses_custom_directory(mock_bpy, manager, registered_addon):
+    """When save_directory is set, the copy lands there."""
+    import os
+
+    mock_bpy.data.filepath = os.path.join("/tmp", "project.blend")
+    registered_addon.save_to_new_file = True
+    registered_addon.save_directory = os.path.join("/tmp", "backups")
+    manager._last_save_time = time.time() - 600
+
+    manager._maybe_save()
+
+    filepath = mock_bpy.ops.wm.save_as_mainfile.call_args.kwargs["filepath"]
+    assert os.path.dirname(filepath) == os.path.join("/tmp", "backups")

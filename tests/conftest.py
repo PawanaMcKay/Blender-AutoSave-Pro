@@ -15,6 +15,7 @@ class _FakePropertyGroup:
 
 class _FakeAddonPreferences:
     """Real class (not Mock) so subclasses have __annotations__."""
+
     bl_idname = ""
 
 

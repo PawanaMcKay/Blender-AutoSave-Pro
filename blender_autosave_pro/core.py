@@ -80,17 +80,33 @@ class AutoSaveManager:
 
     def _timer_callback(self):
         """Called once per second by Blender's event loop
-        Returns 1.0 to keep the timer scheduled.
+
+        Returns 1.0 to keep the timer scheduled. Any Exception is
+        caught here because an unhandled exception would cause
+        Blender to deregister the timer permantently.
         """
-        self._maybe_save()
+        try:
+            self._maybe_save()
+        except Exception as exc:
+            print(f"[AutoSave Pro] Timer callback error: {exc}")
         return 1.0
 
     def _maybe_save(self):
-        """Trigger a save if the configured interval has elapsed"""
+        """Trigger a save if the configured interval has elapsed
+
+        Wrapped in try/except because this is called from a timer callback.
+        If an exception propagates, Blender removes the timer and autosave
+        stops working for the rest of the session
+        """
         if not bpy.data.filepath:
             return  # No file open yet
 
-        settings = self._get_active_settings()
+        try:
+            settings = self._get_active_settings()
+        except Exception as exc:
+            print(f"[AutoSave Pro] Settings lookup failed: {exc}")
+            return
+
         if settings is None:
             return
 

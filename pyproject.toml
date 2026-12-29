@@ -12,6 +12,19 @@ dev = [
     "ruff>=0.6",
 ]
 
+[tool.coverage.report]
+# Fail CI if total coverage drops below this
+fail_under = 80
+# Don't count UI/registration code that can't be meaningfully tested
+omit = [
+    "*/__init__.py",
+    "*/preferences.py",
+]
+
+[tool.coverage.run]
+source = ["blender_autosave_pro"]
+branch = true
+
 [tool.ruff]
 line-length = 100
 target-version = "py310"

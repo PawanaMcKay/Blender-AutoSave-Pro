@@ -46,6 +46,8 @@ jobs:
         run: pip install --group dev .
 
       - name: Run Tests
-        run: pytest tests/ --cov=blender_autosave_pro --cov-report=term-missing
+        run: |
+          coverage run --source=blender_autosave_pro -m pytest tests/
+          coverage report -m
         env:
           PYTHONPATH: .
