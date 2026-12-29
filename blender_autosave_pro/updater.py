@@ -73,6 +73,10 @@ def check_for_update(current_version: tuple) -> tuple | None:
 
 def check_in_background(current_version: tuple, on_result):
     """Executes check_for_update in a daemon thread; calls on_result(result)."""
+    if _platform_managed():
+        # Platform handles updates - skip self-check entirely
+        return
+
     cache = _read_cache()
     last_check = cache.get("last_check", 0)
     if time.time() - last_check < CHECK_INTERVAL_DAYS * 86400:
@@ -85,3 +89,12 @@ def check_in_background(current_version: tuple, on_result):
         on_result(result)
 
     threading.Thread(target=_worker, daemon=True).start()
+
+
+def _platform_managed() -> bool:
+    """True if the addon was installed via Blender Extensions Platform.
+    
+    Platform-installed addons have __package__ like 'bl_ext.blender_org.autosave_pro'.
+    Blender handles updates itself for these - self-updating is disallowed
+    """
+    return __package__.startswith("bl_ext.")

@@ -79,22 +79,23 @@ class AUTOSAVE_AP_Preferences(bpy.types.AddonPreferences):
             return
         self._update_check_started = True
 
-        from . import __version__, _version_tuple
+        from . import updater
+        if updater._platform_managed():
+            return  # Platform handles updates
 
+        from . import __version__, _version_tuple
         current = _version_tuple(__version__)
         updater.check_in_background(current, self._on_update_result)
 
     def draw(self, context):
         layout = self.layout
 
-        # 1. Start Update Check once (idempotent)
-        self._maybe_start_update_check()
+        from . import updater
+        if not updater._platform_managed():
+            self._maybe_start_update_check()
+            if self._update_available:
+                self._draw_update_banner(layout)
 
-        # 2. Show Update Hint if available
-        if self._update_available:
-            self._draw_update_banner(layout)
-
-        # 3. Existing UI
         # Scope Selector
         layout.label(text="Scope")
         layout.prop(self, "use_global_settings", toggle=True)
