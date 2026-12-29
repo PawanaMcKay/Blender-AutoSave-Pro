@@ -31,3 +31,34 @@ class AUTOSAVE_PG_ProjectSettings(bpy.types.PropertyGroup):
         subtype="DIR_PATH",
         default="",
     )
+
+
+class AUTOSAVE_PT_ProjectPanel(bpy.types.Panel):
+    """Panel in Scene Properties showing per-project autosave settings.
+
+    Only draw when global scope is disabled - otherwise the settings
+    would be ignored and showing them would be confusing
+    """
+
+    bl_label = "AutoSave Settings"
+    bl_idname = "SCENE_PT_autosave_project"
+    bl_space_type = "PROPERTIES"
+    bl_region_type = "WINDOW"
+    bl_context = "scene"
+
+    def draw(self, context):
+        layout = self.layout
+
+        # Only show the panel contents when scope is "Per Project"
+        prefs = context.preferences.addons.get(__package__.rsplit(".", 1)[0])
+        if prefs is not None and prefs.preferences.use_global_settings:
+            layout.label(
+                text="Using global settings (change in Addon Preferences)",
+                icon="INFO",
+            )
+            return
+
+        settings = context.scene.autosave_project_settings
+        layout.prop(settings, "interval_minutes")
+        layout.prop(settings, "save_to_new_file")
+        layout.prop(settings, "save_directory")

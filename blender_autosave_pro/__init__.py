@@ -15,7 +15,7 @@ import bpy
 from . import i18n
 from .core import AutoSaveManager
 from .preferences import AUTOSAVE_AP_Preferences
-from .properties import AUTOSAVE_PG_ProjectSettings
+from .properties import AUTOSAVE_PG_ProjectSettings, AUTOSAVE_PT_ProjectPanel
 
 # Module-level singleton - persists for the lifetime of the addon
 _manager = AutoSaveManager()
@@ -26,6 +26,7 @@ def register():
     # 1. Register classes
     bpy.utils.register_class(AUTOSAVE_AP_Preferences)
     bpy.utils.register_class(AUTOSAVE_PG_ProjectSettings)
+    bpy.utils.register_class(AUTOSAVE_PT_ProjectPanel)
 
     # 2. Attach per-project settings to scene
     bpy.types.Scene.autosave_project_settings = bpy.props.PointerProperty(
@@ -46,6 +47,7 @@ def unregister():
     bpy.app.translations.unregister(__name__)
     del bpy.types.Scene.autosave_project_settings
 
+    bpy.utils.unregister_class(AUTOSAVE_PT_ProjectPanel)
     bpy.utils.unregister_class(AUTOSAVE_PG_ProjectSettings)
     bpy.utils.unregister_class(AUTOSAVE_AP_Preferences)
 
