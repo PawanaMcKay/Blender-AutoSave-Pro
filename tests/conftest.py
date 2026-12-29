@@ -19,6 +19,10 @@ class _FakeAddonPreferences:
     bl_idname = ""
 
 
+class _FakePanel:
+    """Real class (not mock) so AUTOSAVE_PT_ProjectPanel has real methods."""
+
+
 def _make_fake_bpy():
     fake = MagicMock()
     fake.data.filepath = ""
@@ -28,6 +32,7 @@ def _make_fake_bpy():
     fake.context.scene = MagicMock()
     fake.types.PropertyGroup = _FakePropertyGroup
     fake.types.AddonPreferences = _FakeAddonPreferences
+    fake.types.Panel = _FakePanel
     return fake
 
 
@@ -47,4 +52,5 @@ def mock_bpy():
     fake.context.scene = MagicMock()
     fake.types.PropertyGroup = _FakePropertyGroup
     fake.types.AddonPreferences = _FakeAddonPreferences
+    fake.types.Panel = _FakePanel
     yield fake

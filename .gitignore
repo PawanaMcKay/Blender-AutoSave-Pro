@@ -1,5 +1,6 @@
 autosave_pro.egg-info/
 build/
+_version.py
 
 __pycache__/
 *.py[cod]

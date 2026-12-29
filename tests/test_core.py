@@ -190,16 +190,6 @@ def test_unregister_does_nothing_when_not_registered(mock_bpy, manager):
     mock_bpy.app.timers.unregister.assert_not_called()
 
 
-def test_maybe_save_handles_settings_exception(mock_bpy, manager, registered_addon, capsys):
-    """If _get_active_settings raises, _maybe_save does not propagate."""
-    # Force an exception by making addons.get raise
-    mock_bpy.context.preferences.addons.get.side_effect = RuntimeError("boom")
-    mock_bpy.data.filepath = "/tmp/project.blend"
-    manager._maybe_save()  # must not raise
-    # No save operation should have happened
-    mock_bpy.ops.wm.save_mainfile.assert_not_called()
-
-
 def test_save_as_new_file_handles_exception(mock_bpy, manager, registered_addon, capsys):
     """A failing save_as_mainfile is logged, not raised."""
     import os
@@ -230,3 +220,53 @@ def test_save_as_new_file_uses_custom_directory(mock_bpy, manager, registered_ad
 
     filepath = mock_bpy.ops.wm.save_as_mainfile.call_args.kwargs["filepath"]
     assert os.path.dirname(filepath) == os.path.join("/tmp", "backups")
+
+
+def test_timer_callback_swallows_errors(mock_bpy, manager, capsys):
+    """_timer_callback must never propagate - Blender would kill the timer."""
+    manager._maybe_save = MagicMock(side_effect=RuntimeError("boom"))
+
+    result = manager._timer_callback()
+
+    assert result == 1.0
+    captured = capsys.readouterr()
+    assert "Timer callback error" in captured.out
+    assert "boom" in captured.out
+
+
+def test_get_active_settings_returns_none_without_prefs(mock_bpy, manager):
+    """When _get_preferences returns None, _get_active_settings returns None."""
+    mock_bpy.context.preferences.addons.get.return_value = None
+    result = manager._get_active_settings()
+    assert result is None, f"Expected None, got {result}"
+    # Verify the code path was hit
+    mock_bpy.context.preferences.addons.get.assert_called_once()
+
+
+def test_save_as_new_file_exception(mock_bpy, manager, capsys):
+    """A failing save_as_mainfile is logged, not raised."""
+    import os
+
+    mock_bpy.data.filepath = os.path.join("/tmp", "project.blend")
+    settings = MagicMock()
+    settings.save_to_new_file = True
+    settings.save_directory = ""
+    mock_bpy.ops.wm.save_as_mainfile.side_effect = RuntimeError("disk full")
+
+    manager._save_as_new_file(settings)
+
+    captured = capsys.readouterr()
+    assert "Save-as failed" in captured.out
+    assert "disk full" in captured.out
+
+
+def test_maybe_save_handles_settings_exception(mock_bpy, manager, capsys):
+    """If _get_active_settings raises, _maybe_save logs and returns."""
+    mock_bpy.data.filepath = "/tmp/project.blend"
+    mock_bpy.context.preferences.addons.get.side_effect = RuntimeError("boom")
+
+    manager._maybe_save()  # must not raise
+
+    captured = capsys.readouterr()
+    assert "Settings lookup failed" in captured.out
+    assert "boom" in captured.out

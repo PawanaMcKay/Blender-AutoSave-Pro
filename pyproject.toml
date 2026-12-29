@@ -1,6 +1,10 @@
+[build-system]
+requires = ["setuptools>=84", "setuptools-scm>=10"]
+build-backend = "setuptools.build_meta"
+
 [project]
-name = "autosave-pro"
-version = "0.0.1"
+name = "blender-autosave-pro"
+dynamic = ["version"]
 description = "AutoSave Addon for Blender with global/per-project scope"
 requires-python = ">=3.10"
 
@@ -25,6 +29,16 @@ omit = [
 source = ["blender_autosave_pro"]
 branch = true
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --strict-markers"
+# Exclude the headless Blender test from the default (mock-based) test run
+# because it requires an actual bpy module and is run separately in release.yml
+norecursedirs = ["tests/blender"]
+markers = [
+    "blender: tests that must run inside Blender's Python environment"
+]
+
 [tool.ruff]
 line-length = 100
 target-version = "py310"
@@ -37,12 +51,5 @@ ignore = ["E501"]
 [tool.ruff.lint.per-file-ignores]
 "blender_autosave_pro/__init__.py" = ["E402"]
 
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-addopts = "-v --strict-markers"
-# Exclude the headless Blender test from the default (mock-based) test run
-# because it requires an actual bpy module and is run separately in release.yml
-norecursedirs = ["tests/blender"]
-markers = [
-    "blender: tests that must run inside Blender's Python environment"
-]
+[tool.setuptools_scm]
+version_file = "blender_autosave_pro/_version.py"
