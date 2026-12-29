@@ -185,3 +185,39 @@ def test_write_cache_swallows_errors(tmp_path, monkeypatch):
     monkeypatch.setattr(updater, "_cache_file", str(tmp_path))  # a directory
 
     updater._write_cache({"last_check": 0, "result": None})  # must not raise
+
+
+# ====================================
+# Test for Blender Extensions Platform
+# ====================================
+
+
+def test_platform_managed_detects_platform_install(monkeypatch):
+    """When __package__ starts with 'bl_ext', platform-managed is True"""
+    import blender_autosave_pro.updater as updater_module
+
+    monkeypatch.setattr(updater_module, "__package__", "bl_ext.blender_org.autosave_pro")
+    assert updater_module._platform_managed() is True
+
+
+def test_platform_managed_false_for_github_install(monkeypatch):
+    """When __package__ is the plain module name, platform-managed is False."""
+    import blender_autosave_pro.updater as updater_module
+
+    monkeypatch.setattr(updater_module, "__package__", "blender_autosave_pro")
+    assert updater_module._platform_managed() is False
+
+
+def test_check_in_background_skips_when_platform_managed(monkeypatch):
+    """Platform-managed addons must not hit GitHub API."""
+    import blender_autosave_pro.updater as updater_module
+
+    monkeypatch.setattr(updater_module, "__package__", "bl_ext.blender_org.autosave_pro")
+
+    called = []
+    with patch("urllib.request.urlopen") as mock_url:
+        updater_module.check_in_background((0, 0, 1), called.append)
+        mock_url.assert_not_called()
+
+    # Callback should not have been called either
+    assert called == []
