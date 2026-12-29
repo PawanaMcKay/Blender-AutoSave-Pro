@@ -1,0 +1,11 @@
+schema_version = "1.0.0"
+id = "autosave_pro"
+version = "0.0.1"
+name = "AutoSave Pro"
+tagline = "Automatic saving with configurable intervals and global/project scope"
+maintainer = "Pawana McKay <pawana.schirkeinst@googlemail.com>"
+type = "add-on"
+blender_version_min = "4.2.0"
+license = ["SPDX:GPL-3.0-or-later"]
+tags = ["System"]
+copyright = ["2026 Pawana McKay"]

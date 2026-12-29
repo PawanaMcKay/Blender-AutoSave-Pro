@@ -81,3 +81,29 @@ def test_panel_falls_back_to_project_scope_without_addon(panel, mock_context):
     panel.draw(mock_context)
 
     assert panel.layout.prop.call_count == 3
+
+
+# ============
+# Banner Tests
+# ============
+
+
+def test_panel_hides_update_banner_when_platform_managed(panel, mock_context, monkeypatch):
+    """Platform-managed addons must not show update banner."""
+    import blender_autosave_pro.preferences as prefs_module
+
+    monkeypatch.setattr(prefs_module.updater, "_platform_managed", lambda: True)
+
+    addon = MagicMock()
+    addon.preferences = _make_prefs(use_global=True)
+    mock_context.preferences.addons.get.return_value = addon
+
+    # Simulate an update being available
+    panel._update_available = ("v0.0.2", (0, 0, 2))
+
+    panel.draw(mock_context)
+
+    # Banner should NOT be drawn
+    # (layout.box().label should not contain "Update available")
+    for call in panel.layout.box.return_value.label.class_args_list:
+        assert "Update available" not in str(call)
