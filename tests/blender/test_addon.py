@@ -4,10 +4,25 @@
 # Inside blender there is no pytest available. We will use a small assert-based test runner instead. Failures exit non-zero so the
 # CI job fails accordingly
 
+import os
 import sys
 import traceback
 
 import bpy
+
+# Add the repository root to sys.path so `import blender_autosave_pro` resolves to the checkout,
+# not to Blender's addons folder. This makes the test self-contained: no manual installation needed.
+_REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
+# Ensure _version.py exists - setuptools-scm generates it during build,
+# but for direct source checkouts we need a placeholder
+_version_file = os.path.join(_REPO_ROOT, "blender_autosave_pro", "_version.py")
+if not os.path.exists(_version_file):
+    with open(_version_file, "w") as f:
+        f.write('version = "0.0.0"\n')
+
 
 def test_addon_enables():
     """The addon registers without errors."""
@@ -32,7 +47,7 @@ def test_project_settings_attached_to_scene():
 def test_timer_registered():
     """The autosave timer is running after enable."""
     from blender_autosave_pro import _manager
-    assert bpy.app.timers.is_registered(_manager._timer_callback), \
+    assert bpy.app.timers.is_registered(_manager._timer_callback_ref), \
         "Timer not registered after addon_enable"
 
 
