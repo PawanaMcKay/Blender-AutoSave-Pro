@@ -57,9 +57,12 @@ class AUTOSAVE_PT_ProjectPanel(bpy.types.Panel):
         layout = self.layout
         prefs = _get_addon_preferences(context)
 
-        # When global scope is active, show a hint instead of editable fields
-        # This prevents confusion about which settings are actually in effect
-        if prefs is not None and prefs.use_global_settings:
+        # Default to project scope only if explicitly set to False.
+        # When prefs is None (addon not found), assume global scope is active
+        # to avoid accidentally exposing project settings.
+        use_global = prefs.use_global_settings if prefs is not None else True
+
+        if use_global:
             layout.label(
                 text="Using global settings (change in Addon Preferences)",
                 icon="INFO",
