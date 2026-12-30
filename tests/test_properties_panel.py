@@ -19,7 +19,7 @@ def panel():
 @pytest.fixture
 def mock_context():
     ctx = MagicMock()
-    ctx.preferences.addons.get.return_value = None
+    ctx.preferences.addons.values.return_value = []
     ctx.scene.autosave_project_settings = MagicMock()
     return ctx
 
@@ -36,15 +36,19 @@ def _make_prefs(use_global):
 
 
 def test_panel_shows_hint_when_global_scope(panel, mock_context):
+    from blender_autosave_pro.preferences import AUTOSAVE_AP_Preferences
+
+    prefs = MagicMock(spec=AUTOSAVE_AP_Preferences)
+    prefs.use_global_settings = True
+
     addon = MagicMock()
-    addon.preferences = _make_prefs(use_global=True)
-    mock_context.preferences.addons.get.return_value = addon
+    addon.preferences = prefs
+    mock_context.preferences.addons.values.return_value = [addon]
 
     panel.draw(mock_context)
 
     panel.layout.label.assert_called_once()
     assert "global" in panel.layout.label.call_args.kwargs.get("text", "").lower()
-    # No editable props
     panel.layout.prop.assert_not_called()
 
 

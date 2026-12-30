@@ -34,10 +34,22 @@ class AUTOSAVE_PG_ProjectSettings(bpy.types.PropertyGroup):
 
 
 def _get_addon_preferences(context):
-    """Return the adon preferences object, or None if unavailable"""
-    addon_module = __package__.rsplit(".", 1)[0]
-    addon = context.preferences.addons.get(addon_module)
-    return addon.preferences if addon is not None else None
+    """Return the adon preferences object, or None if unavailable
+
+    Works regardless of how the addon was installed:
+    - Legacy/Install from Disk without manifest: 'blender_autosave_pro'
+    - Extension (with Manifest): 'bl_ext.<repo>.autosave_pro'
+
+    We identify the addon by checking the *type* of each registered
+    addon's preferences, not by guessing the module name.
+    """
+    from .preferences import AUTOSAVE_AP_Preferences
+
+    for addon in context.preferences.addons.values():
+        prefs = getattr(addon, "preferences", None)
+        if isinstance(prefs, AUTOSAVE_AP_Preferences):
+            return prefs
+    return None
 
 
 class AUTOSAVE_PT_ProjectPanel(bpy.types.Panel):
@@ -56,6 +68,9 @@ class AUTOSAVE_PT_ProjectPanel(bpy.types.Panel):
     def draw(self, context):
         layout = self.layout
         prefs = _get_addon_preferences(context)
+
+        print(f"[AutoSave DEBUG] prefs={prefs}")
+        print(f"[AutoSave DEBUG] use_global={prefs.use_global_settings if prefs else 'N/A'}")
 
         # Default to project scope only if explicitly set to False.
         # When prefs is None (addon not found), assume global scope is active

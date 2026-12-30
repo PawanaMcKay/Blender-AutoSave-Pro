@@ -33,8 +33,13 @@ class AutoSaveManager:
 
     def _get_preferences(self):
         """Return global addon preferences, or None if the addon isn't registered (defensive against disabled state)"""
-        addon = bpy.context.preferences.addons.get(__package__)
-        return addon.preferences if addon else None
+        from .preferences import AUTOSAVE_AP_Preferences
+
+        for addon in bpy.context.preferences.addons.value():
+            prefs = getattr(addon, "preferences", None)
+            if isinstance(prefs, AUTOSAVE_AP_Preferences):
+                return prefs
+        return None
 
     def _get_active_settings(self):
         """Return the settings object to use for the next save.

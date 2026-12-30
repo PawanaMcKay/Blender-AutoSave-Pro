@@ -27,10 +27,21 @@ def fake_prefs():
 @pytest.fixture
 def registered_addon(mock_bpy, fake_prefs):
     """Wire the mock bpy so _get_preferences() returns fake_prefs."""
+    from blender_autosave_pro.preferences import AUTOSAVE_AP_Preferences
+
+    # Create a real preferences instance (or a spec'd mock)
+    prefs = AUTOSAVE_AP_Preferences()
+    prefs.use_global_settings = True
+    prefs.interval_minutes = 5
+    prefs.save_to_new_file = False
+    prefs.save_directory = ""
+
     addon = MagicMock()
-    addon.preferences = fake_prefs
-    mock_bpy.context.preferences.addons.get.return_value = addon
-    return fake_prefs
+    addon.preferences = prefs
+
+    # The new lookup itereates .values()
+    mock_bpy.context.preferences.addons.values.return_value = [addon]
+    return prefs
 
 
 # =========================
@@ -125,7 +136,7 @@ def test_get_active_settings_uses_project_when_scope_is_project(
 
 
 def test_get_active_settings_returns_none_without_addon(mock_bpy, manager):
-    mock_bpy.context.preferences.addons.get.return_value = None
+    mock_bpy.context.preferences.addons.values.return_value = []
     assert manager._get_active_settings() is None
 
 
@@ -168,7 +179,7 @@ def test_save_failure_is_caught_and_logged(mock_bpy, manager, registered_addon, 
 
 def test_get_preferences_returns_none_when_addon_missing(mock_bpy, manager):
     """_get_preferences() returns None if the addon isn't registered."""
-    mock_bpy.context.preferences.addons.get.return_value = None
+    mock_bpy.context.preferences.addons.values.return_value = []
     assert manager._get_preferences() is None
 
 
@@ -236,7 +247,7 @@ def test_timer_callback_swallows_errors(mock_bpy, manager, capsys):
 
 def test_get_active_settings_returns_none_without_prefs(mock_bpy, manager):
     """When _get_preferences returns None, _get_active_settings returns None."""
-    mock_bpy.context.preferences.addons.get.return_value = None
+    mock_bpy.context.preferences.addons.addons.return_value = []
     result = manager._get_active_settings()
     assert result is None, f"Expected None, got {result}"
     # Verify the code path was hit
