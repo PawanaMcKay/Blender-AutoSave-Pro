@@ -33,6 +33,13 @@ class AUTOSAVE_PG_ProjectSettings(bpy.types.PropertyGroup):
     )
 
 
+def _get_addon_preferences(context):
+    """Return the adon preferences object, or None if unavailable"""
+    addon_module = __package__.rsplit(".", 1)[0]
+    addon = context.preferences.addons.get(addon_module)
+    return addon.preferences if addon is not None else None
+
+
 class AUTOSAVE_PT_ProjectPanel(bpy.types.Panel):
     """Panel in Scene Properties showing per-project autosave settings.
 
@@ -48,15 +55,7 @@ class AUTOSAVE_PT_ProjectPanel(bpy.types.Panel):
 
     def draw(self, context):
         layout = self.layout
-
-        # Resolve the addon preferences robustly. The addon may be installed under different names
-        # depending on how it was installed (manual, platform, etc).
-        prefs = None
-        addon_module = __package__.rsplit(".", 1)[0]  # 'blender_autosave_pro'
-        addon = context.preferences.addons.get(addon_module)
-        if addon is not None:
-            prefs = addon.preferences
-
+        prefs = _get_addon_preferences(context)
 
         # When global scope is active, show a hint instead of editable fields
         # This prevents confusion about which settings are actually in effect
