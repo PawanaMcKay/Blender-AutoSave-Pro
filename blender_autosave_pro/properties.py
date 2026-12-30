@@ -49,9 +49,18 @@ class AUTOSAVE_PT_ProjectPanel(bpy.types.Panel):
     def draw(self, context):
         layout = self.layout
 
-        # Only show the panel contents when scope is "Per Project"
-        prefs = context.preferences.addons.get(__package__.rsplit(".", 1)[0])
-        if prefs is not None and prefs.preferences.use_global_settings:
+        # Resolve the addon preferences robustly. The addon may be installed under different names
+        # depending on how it was installed (manual, platform, etc).
+        prefs = None
+        addon_module = __package__.rsplit(".", 1)[0]  # 'blender_autosave_pro'
+        addon = context.preferences.addons.get(addon_module)
+        if addon is not None:
+            prefs = addon.preferences
+
+
+        # When global scope is active, show a hint instead of editable fields
+        # This prevents confusion about which settings are actually in effect
+        if prefs is not None and prefs.use_global_settings:
             layout.label(
                 text="Using global settings (change in Addon Preferences)",
                 icon="INFO",
