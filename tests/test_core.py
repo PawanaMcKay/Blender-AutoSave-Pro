@@ -274,7 +274,7 @@ def test_save_as_new_file_exception(mock_bpy, manager, capsys):
 def test_maybe_save_handles_settings_exception(mock_bpy, manager, capsys):
     """If _get_active_settings raises, _maybe_save logs and returns."""
     mock_bpy.data.filepath = "/tmp/project.blend"
-    mock_bpy.context.preferences.addons.get.side_effect = RuntimeError("boom")
+    mock_bpy.context.preferences.addons.values.side_effect = RuntimeError("boom")
 
     manager._maybe_save()  # must not raise
 

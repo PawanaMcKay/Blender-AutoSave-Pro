@@ -58,9 +58,14 @@ def test_panel_shows_hint_when_global_scope(panel, mock_context):
 
 
 def test_panel_shows_fields_when_project_scope(panel, mock_context):
+    from blender_autosave_pro.preferences import AUTOSAVE_AP_Preferences
+
+    prefs = AUTOSAVE_AP_Preferences.__new__(AUTOSAVE_AP_Preferences)
+    prefs.use_global_settings = False
+
     addon = MagicMock()
-    addon.preferences = _make_prefs(use_global=False)
-    mock_context.preferences.addons.get.return_value = addon
+    addon.preferences = prefs
+    mock_context.preferences.addons.values.return_value = [addon]
 
     panel.draw(mock_context)
 
@@ -112,9 +117,14 @@ def test_panel_defaults_to_global_when_addon_not_found(panel, mock_context):
 
 def test_panel_shows_fields_only_when_global_explicitly_disabled(panel, mock_context):
     """Fields appear only when use_global_settings is explicitly False."""
+    from blender_autosave_pro.preferences import AUTOSAVE_AP_Preferences
+
+    prefs = AUTOSAVE_AP_Preferences.__new__(AUTOSAVE_AP_Preferences)
+    prefs.use_global_settings = False
+
     addon = MagicMock()
-    addon.preferences = _make_prefs(use_global=False)
-    mock_context.preferences.addons.get.return_value = addon
+    addon.preferences = prefs
+    mock_context.preferences.addons.values.return_value = [addon]
 
     panel.draw(mock_context)
 
