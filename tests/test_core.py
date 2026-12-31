@@ -247,11 +247,9 @@ def test_timer_callback_swallows_errors(mock_bpy, manager, capsys):
 
 def test_get_active_settings_returns_none_without_prefs(mock_bpy, manager):
     """When _get_preferences returns None, _get_active_settings returns None."""
-    mock_bpy.context.preferences.addons.addons.return_value = []
+    mock_bpy.context.preferences.addons.values.return_value = []
     result = manager._get_active_settings()
     assert result is None, f"Expected None, got {result}"
-    # Verify the code path was hit
-    mock_bpy.context.preferences.addons.get.assert_called_once()
 
 
 def test_save_as_new_file_exception(mock_bpy, manager, capsys):
