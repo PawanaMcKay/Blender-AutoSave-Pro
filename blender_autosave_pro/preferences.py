@@ -7,6 +7,18 @@ import bpy
 from . import updater
 
 
+def _on_scope_changed(self, context):
+    """Mark all scene panels as dirty so they redraw immediately
+    when the global/project scope toggle changes"""
+    wm = context.window_manager
+    if wm is None:
+        return
+    for window in wm.windows:
+        for area in window.screen.areas:
+            if area.type == "PROPERTIES":
+                area.tag_redraw()
+
+
 class AUTOSAVE_AP_Preferences(bpy.types.AddonPreferences):
     """Global AutoSave configuration + scope control."""
 
@@ -17,6 +29,7 @@ class AUTOSAVE_AP_Preferences(bpy.types.AddonPreferences):
         name="Use global settings",
         description="Use global autosave settings instead of per-project settings",
         default=True,
+        update=_on_scope_changed,
     )
 
     # Global AutoSave Settings
